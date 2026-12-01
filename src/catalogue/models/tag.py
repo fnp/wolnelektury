@@ -226,7 +226,10 @@ class Tag(models.Model):
                 lang = getattr(tag_name, 'lang', None) or settings.LANGUAGE_CODE
                 tag_sort_key = tag_name
                 if category == 'author':
-                    tag_sort_key = ' '.join((tag_name.last_name,) + tag_name.first_names)
+                    tag_sort_key = tag_name.first_names
+                    if tag_name.last_name:
+                        tag_sort_key = (tag_name.last_name,) + tag_sort_key
+                    tag_sort_key = ' '.join(tag_sort_key)
                     tag_name = tag_name.readable()
 
                 try:

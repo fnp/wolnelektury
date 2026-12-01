@@ -211,7 +211,8 @@ class Book(models.Model):
         try:
             author = self.authors().first().sort_key
         except AttributeError:
-            author = ''
+            # Empty authors last
+            author = '~'
         self.sort_key_author = author
 
         self.cached_author = self.tag_unicode('author')
