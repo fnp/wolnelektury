@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.contrib.admin.filters import FieldListFilter, SimpleListFilter
+from django.contrib.admin.options import IncorrectLookupParameters
+from django.contrib.admin.utils import get_last_value_from_parameters
 from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
@@ -21,7 +23,7 @@ class EmptyFieldListFilter(FieldListFilter):
 
     def __init__(self, field, request, params, model, model_admin, field_path):
         self.lookup_kwarg = '%s__isempty' % field_path
-        self.lookup_val = params.get(self.lookup_kwarg)
+        self.lookup_val = get_last_value_from_parameters(params, self.lookup_kwarg)
         super().__init__(field, request, params, model, model_admin, field_path)
 
     def queryset(self, request, queryset):

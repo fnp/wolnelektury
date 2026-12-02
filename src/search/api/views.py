@@ -25,9 +25,9 @@ class SearchView(APIView):
     def get(self, request):
         term = self.request.query_params.get('q')
         f = SearchFilters({'q': term})
+        res = {}
         if f.is_valid():
             r = f.results()
-            res = {}
             rl = res['author'] = []
             c = {'request': request}
             for item in r['author']:
