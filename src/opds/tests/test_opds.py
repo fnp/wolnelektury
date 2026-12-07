@@ -6,7 +6,7 @@ from django.conf import settings
 import catalogue
 from catalogue.test_utils import WLTestCase, get_fixture
 from catalogue.models import Book
-from librarian import WLURI, XMLNamespace
+from oficyna import WLURI, XMLNamespace
 
 AtomNS = XMLNamespace("http://www.w3.org/2005/Atom")
 

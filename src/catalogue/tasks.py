@@ -59,8 +59,6 @@ def build_custom_pdf(book_id, customizations, file_name, waiter_id=None):
             wldoc = Book.objects.get(pk=book_id).wldocument()
             pdf = wldoc.as_pdf(
                 customizations=customizations,
-                morefloats=settings.LIBRARIAN_PDF_MOREFLOATS,
-                base_url=absolute_url(gallery_url(wldoc.book_info.url.slug)),
                 **kwargs)
             with open(pdf.get_filename(), 'rb') as f:
                 DefaultStorage().save(file_name, File(f))

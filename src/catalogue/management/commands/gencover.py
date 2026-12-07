@@ -4,7 +4,7 @@
 from django.core.management.base import BaseCommand
 
 from catalogue.models import Book
-from librarian.cover import make_cover
+from oficyna.cover import make_cover
 
 
 class Command(BaseCommand):

@@ -5,6 +5,7 @@ from wolnelektury.settings import *
 
 THUMBNAIL_BACKEND = 'wolnelektury.test_utils.DummyThumbnailBackend'
 MEDIA_URL = '/media/'
+LATEST_BLOG_POSTS = ""
 
 CACHES = {
     'default': {'BACKEND': 'django.core.cache.backends.dummy.DummyCache'},

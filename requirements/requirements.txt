@@ -1,5 +1,3 @@
--i https://py.mdrn.pl/simple/
-
 # django
 Django==5.2.19
 fnpdjango==0.8
@@ -13,7 +11,7 @@ pymemcache==4.0.0
 django-pipeline==4.1.0
 jsmin==3.0.1
 
-fnp-django-pagination==2.2.13
+django-pagination-py3==2.3.0
 django-modeltranslation==0.20.6
 django-allauth[socialaccount,openid]==65.21.1
 django-extensions==4.1
@@ -45,7 +43,7 @@ zipstream-ng==1.9.3
 
 # home-brewed & dependencies
 
-librarian==26.11
+oficyna==26.12
 
 # celery tasks
 celery[redis]==5.6.2

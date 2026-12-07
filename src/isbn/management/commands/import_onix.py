@@ -6,7 +6,7 @@ from lxml import etree
 from django.core.management.base import BaseCommand
 
 from isbn.models import ISBNPool, ONIXRecord
-from librarian import XMLNamespace
+from oficyna import XMLNamespace
 
 
 ONIXNS = XMLNamespace('http://ns.editeur.org/onix/3.0/reference')

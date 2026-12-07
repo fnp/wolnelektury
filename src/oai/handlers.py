@@ -13,7 +13,7 @@ from oaipmh import server, common, metadata, error
 from api.handlers import WL_BASE
 from api.models import Deleted
 from catalogue.models import Book
-from librarian import WLURI
+from oficyna import WLURI
 
 
 def make_time_naive(d):

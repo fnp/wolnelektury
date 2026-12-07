@@ -4,7 +4,7 @@
 from django.core.files.base import ContentFile
 from catalogue.test_utils import *
 from catalogue import models
-from librarian import WLURI
+from oficyna import WLURI
 
 from os import path, makedirs
 

@@ -2,7 +2,7 @@
 # Copyright © Fundacja Wolne Lektury. See NOTICE for more information.
 #
 import re
-from librarian.parser import WLDocument
+from oficyna.parser import WLDocument
 from lxml import etree
 
 

@@ -8,7 +8,7 @@ from django.conf import settings
 from django.test import TestCase
 from django.test.utils import override_settings
 from slugify import slugify
-from librarian import WLURI
+from oficyna import WLURI
 
 
 @override_settings(

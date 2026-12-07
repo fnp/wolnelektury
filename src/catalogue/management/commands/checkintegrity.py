@@ -2,7 +2,7 @@
 # Copyright © Fundacja Wolne Lektury. See NOTICE for more information.
 #
 from django.core.management.base import BaseCommand
-from librarian import ParseError
+from oficyna import ParseError
 from catalogue.models import Book
 
 

@@ -56,7 +56,7 @@ RUN addgroup --gid $GID app && \
 
 
 # fonts
-RUN cp -a /usr/local/lib/python*/site-packages/librarian/fonts /usr/share/fonts
+RUN cp -a /usr/local/lib/python*/site-packages/oficyna/fonts /usr/share/fonts
 RUN fc-cache
 
 USER app

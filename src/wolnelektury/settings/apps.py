@@ -61,7 +61,7 @@ INSTALLED_APPS_CONTRIB = [
     'admin_ordering',
     'rest_framework',
     'django_filters',
-    'fnp_django_pagination',
+    'pagination',
     'pipeline',
     'sorl.thumbnail',
     'honeypot',

@@ -20,9 +20,9 @@ from django.core.files.storage import storages
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _, get_language
 from lxml import html
-from librarian.cover import WLCover
-from librarian.html import transform_abstrakt
-from librarian.builders import builders
+from oficyna.cover import WLCover
+from oficyna.html import transform_abstrakt
+from oficyna.builders import builders
 from newtagging import managers
 from catalogue import constants
 from catalogue import fields
@@ -562,7 +562,7 @@ class Book(models.Model):
     
     def wldocument(self, parse_dublincore=True, inherit=True):
         from catalogue.import_utils import ORMDocProvider
-        from librarian.parser import WLDocument
+        from oficyna.parser import WLDocument
 
         if inherit and self.parent:
             meta_fallbacks = self.parent.cover_info()
@@ -577,7 +577,7 @@ class Book(models.Model):
 
     def wldocument2(self):
         from catalogue.import_utils import ORMDocProvider
-        from librarian.document import WLDocument
+        from oficyna.document import WLDocument
         doc = WLDocument(
             self.xml_file.path,
             provider=ORMDocProvider(self)
@@ -649,9 +649,9 @@ class Book(models.Model):
     @classmethod
     def from_xml_file(cls, xml_file, **kwargs):
         from django.core.files import File
-        from librarian import dcparser
+        from oficyna import dcparser
 
-        # use librarian to parse meta-data
+        # use oficyna to parse meta-data
         book_info = dcparser.parse(xml_file)
 
         if not isinstance(xml_file, File):

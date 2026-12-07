@@ -52,8 +52,8 @@ def build_notes(book):
     with transaction.atomic():
         book.notesource_set.all().delete()
         if book.html_file:
-            from librarian import html
-            from librarian.fn_qualifiers import FN_QUALIFIERS
+            from oficyna import html
+            from oficyna.fn_qualifiers import FN_QUALIFIERS
 
             for anchor, fn_type, qualifiers, text_str, html_str in \
                     html.extract_annotations(book.html_file.path):

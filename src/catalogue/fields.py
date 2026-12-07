@@ -13,7 +13,7 @@ from django.core.files import File
 from django.db import models
 from django.db.models.fields.files import FieldFile
 from django.utils.deconstruct import deconstructible
-from librarian.cover import make_cover
+from oficyna.cover import make_cover
 from catalogue.constants import LANGUAGES_3TO2
 from catalogue.utils import absolute_url, remove_zip, truncate_html_words, gallery_path, gallery_url
 from waiter.utils import clear_cache
@@ -92,7 +92,7 @@ class EbookField(models.FileField):
     attr_class = EbookFieldFile
     ext = None
     for_parents = True
-    librarian2_api = False
+    oficyna2_api = False
     ZIP = None
 
     def __init__(self, verbose_name=None, with_etag=True, etag_field_name=None, **kwargs):
@@ -151,8 +151,8 @@ class EbookField(models.FileField):
 
     def get_current_etag(self):
         MediaInsertSet = apps.get_model('annoy', 'MediaInsertSet')
-        librarian_version = version("librarian")
-        etag = librarian_version
+        oficyna_version = version("oficyna")
+        etag = oficyna_version
         mis = MediaInsertSet.get_for_format(self.ext)
         if mis is not None:
             etag += '_' + mis.etag
@@ -196,7 +196,7 @@ class EbookField(models.FileField):
 
     @staticmethod
     def transform(wldoc, book):
-        """Transforms an librarian.WLDocument into an librarian.OutputFile.
+        """Transforms an oficyna.WLDocument into an oficyna.OutputFile.
         """
         raise NotImplemented()
 
@@ -207,7 +207,7 @@ class EbookField(models.FileField):
     def build(self, fieldfile):
         book = fieldfile.instance
         out = self.transform(
-            book.wldocument2() if self.librarian2_api else book.wldocument(),
+            book.wldocument2() if self.oficyna2_api else book.wldocument(),
             book,
         )
         with open(out.get_filename(), 'rb') as f:
@@ -253,9 +253,8 @@ class PdfField(EbookField):
     def transform(wldoc, book):
         MediaInsertSet = apps.get_model('annoy', 'MediaInsertSet')
         return wldoc.as_pdf(
-            morefloats=settings.LIBRARIAN_PDF_MOREFLOATS,
             cover=get_make_cover(book),
-            base_url=absolute_url(gallery_url(wldoc.book_info.url.slug)), customizations=['notoc'],
+            customizations=['notoc'],
             fundraising=MediaInsertSet.get_texts_for('pdf'),
         )
 
@@ -266,15 +265,14 @@ class PdfField(EbookField):
 
 class EpubField(EbookField):
     ext = 'epub'
-    librarian2_api = True
+    oficyna2_api = True
     ZIP = 'wolnelektury_pl_epub'
 
     @staticmethod
     def transform(wldoc, book):
-        from librarian.builders import EpubBuilder
+        from oficyna.builders import EpubBuilder
         MediaInsertSet = apps.get_model('annoy', 'MediaInsertSet')
         return EpubBuilder(
-                base_url='file://' + os.path.abspath(gallery_path(wldoc.meta.url.slug)) + '/',
                 fundraising=MediaInsertSet.get_texts_for('epub'),
                 cover=get_make_cover(book),
             ).build(wldoc)
@@ -282,15 +280,14 @@ class EpubField(EbookField):
 
 class MobiField(EbookField):
     ext = 'mobi'
-    librarian2_api = True
+    oficyna2_api = True
     ZIP = 'wolnelektury_pl_mobi'
 
     @staticmethod
     def transform(wldoc, book):
-        from librarian.builders import MobiBuilder
+        from oficyna.builders import MobiBuilder
         MediaInsertSet = apps.get_model('annoy', 'MediaInsertSet')
         return MobiBuilder(
-                base_url='file://' + os.path.abspath(gallery_path(wldoc.meta.url.slug)) + '/',
                 fundraising=MediaInsertSet.get_texts_for('mobi'),
                 cover=get_make_cover(book),
             ).build(wldoc)
@@ -304,7 +301,7 @@ class HtmlField(EbookField):
         from django.core.files.base import ContentFile
         from slugify import slugify
         from sortify import sortify
-        from librarian import html
+        from oficyna import html
         from catalogue.models import Fragment, Tag
 
         book = fieldfile.instance
@@ -386,7 +383,7 @@ class HtmlField(EbookField):
     @staticmethod
     def transform(wldoc, book):
         # ugly, but we can't use wldoc.book_info here
-        from librarian import DCNS
+        from oficyna import DCNS
         url_elem = wldoc.edoc.getroot().find('.//' + DCNS('identifier.url'))
         if url_elem is None:
             gal_url = ''
@@ -395,7 +392,7 @@ class HtmlField(EbookField):
             slug = url_elem.text.rstrip('/').rsplit('/', 1)[1]
             gal_url = gallery_url(slug=slug)
             gal_path = gallery_path(slug=slug)
-        return wldoc.as_html(gallery_path=gal_path, gallery_url=gal_url, base_url=absolute_url(gal_url))
+        return wldoc.as_html(gallery_path=gal_path, gallery_url=gal_url)
 
 
 class HtmlNonotesField(EbookField):
@@ -406,7 +403,7 @@ class HtmlNonotesField(EbookField):
     @staticmethod
     def transform(wldoc, book):
         # ugly, but we can't use wldoc.book_info here
-        from librarian import DCNS
+        from oficyna import DCNS
         url_elem = wldoc.edoc.getroot().find('.//' + DCNS('identifier.url'))
         if url_elem is None:
             gal_url = ''
@@ -415,7 +412,7 @@ class HtmlNonotesField(EbookField):
             slug = url_elem.text.rstrip('/').rsplit('/', 1)[1]
             gal_url = gallery_url(slug=slug)
             gal_path = gallery_path(slug=slug)
-        return wldoc.as_html(gallery_path=gal_path, gallery_url=gal_url, base_url=absolute_url(gal_url), flags=['nonotes'])
+        return wldoc.as_html(gallery_path=gal_path, gallery_url=gal_url, flags=['nonotes'])
 
 
 class CoverField(EbookField):

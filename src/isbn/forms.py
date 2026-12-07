@@ -11,7 +11,7 @@ from slugify import slugify
 from isbn.management.commands.import_onix import UNKNOWN
 from isbn.models import ONIXRecord, ISBNPool
 from isbn.utils import isbn_data, PRODUCT_FORMS, PRODUCT_FORM_DETAILS
-from librarian.parser import WLDocument
+from oficyna.parser import WLDocument
 
 
 class WLISBNForm(forms.Form):
