@@ -1,5 +1,5 @@
 # django
-Django==5.2.19
+Django==5.2.20
 fnpdjango==0.8
 docutils==0.23
 django-debug-toolbar==8.0.0
