@@ -15,6 +15,7 @@ import re
 import json
 
 from wolnelektury.utils import re_escape
+from .utils import ignore_diacritics
 
 
 query_syntax_chars = re.compile(r"[\\/*:(){}?.[\]+]")
@@ -25,7 +26,22 @@ def remove_query_syntax_chars(query, replace=' '):
 
 
 def get_hints(prefix, user=None, limit=10):
+    """
+    Returns hints matching the prefix exactly, and then, if there is room
+    for more, also those that differ from it only by diacritics.
+    """
     if not prefix: return []
+    data = find_hints(prefix, user, limit)
+    if len(data) < limit:
+        urls = {hint['url'] for hint in data}
+        data.extend(
+            hint for hint in find_hints(ignore_diacritics(prefix), user, limit)
+            if hint['url'] not in urls
+        )
+    return data[:limit]
+
+
+def find_hints(prefix, user, limit):
     data = []
     if len(data) < limit:
         authors = catalogue.models.Tag.objects.filter(

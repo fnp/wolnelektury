@@ -1,16 +1,21 @@
 # This file is part of Wolne Lektury, licensed under GNU Affero GPLv3 or later.
 # Copyright © Fundacja Wolne Lektury. See NOTICE for more information.
 #
+import re
+from functools import reduce
+from operator import and_, or_
+
 from django.apps import apps
 from django.conf import settings
 from django.contrib.postgres.search import SearchHeadline, SearchQuery
+from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Q
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from catalogue.constants import LANGUAGES_3TO2
 import catalogue.models
 import pdcounter.models
 from .fields import InlineRadioWidget
-from .utils import UnaccentSearchQuery, UnaccentSearchVector
+from .utils import UnaccentSearchQuery, UnaccentSearchVector, get_word_queries
 
 
 class SearchFilters(forms.Form):
@@ -127,12 +132,31 @@ class SearchFilters(forms.Form):
     def results(self):
         qs = self.get_querysets()
         query = self.cleaned_data['q']
+        words = get_word_queries(query)
         squery = UnaccentSearchQuery(query, config=settings.SEARCH_CONFIG)
         query = SearchQuery(query, config=settings.SEARCH_CONFIG)
+        # All words have to be in the title or author, and at least one in the title.
+        # A single word is searched for only in the title, exactly as typed.
+        all_words = any_word = squery
+        if len(words) > 1:
+            all_words |= reduce(and_, words)
+            any_word |= reduce(or_, words)
         books = qs['book'].annotate(
-            search_vector=UnaccentSearchVector('title')
-        ).filter(search_vector=squery)
-        books = books.exclude(ancestor__in=books).order_by('-popularity__count')
+            title_author_vector=UnaccentSearchVector('title', 'cached_author'),
+            search_vector=UnaccentSearchVector('title'),
+        ).filter(title_author_vector=all_words, search_vector=any_word)
+        if re.search(r'\b(1|pierwsz[ya])\b', self.cleaned_data['q'], re.I):
+            # Search vectors don't tell the number "I" from the word "i", so check the title.
+            books = books.filter(
+                Q(search_vector=squery) | Q(title__regex=r'\m([1I]\M|[Pp]ierwsz)')
+            )
+        books = books.annotate(
+            title_match=ExpressionWrapper(Q(search_vector=squery), output_field=BooleanField()),
+        )
+        # Hide parts of a book which matches at least as well as they do.
+        books = books.exclude(Exists(books.filter(
+            descendant=OuterRef('pk'), title_match__gte=OuterRef('title_match'),
+        ))).order_by('-title_match', '-popularity__count')
 
         snippets = qs['snippet'].filter(search_vector=squery).annotate(
                     headline=SearchHeadline(
