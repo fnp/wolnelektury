@@ -9,11 +9,12 @@ import catalogue.models
 import catalogue.api.serializers
 from search.views import get_hints
 from search.forms import SearchFilters
+from wolnelektury.utils import re_escape
 
 
 class HintView(APIView):
     def get(self, request):
-        term = request.query_params.get('q')
+        term = re_escape(request.query_params.get('q', '').rstrip(' .?'))
         hints = get_hints(term, request.user)
         for h in hints:
             if h.get('img'):
